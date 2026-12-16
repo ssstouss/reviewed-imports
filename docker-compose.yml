@@ -1,0 +1,49 @@
+# Full local stack: PostgreSQL, RabbitMQ, Redis, API, outbox dispatcher, Celery worker, UI.
+# The demo worker reads product pages from fixtures instead of the internet (RI_FIXTURES).
+x-backend: &backend
+  build: ./backend
+  environment:
+    RI_DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/reviewed_imports
+    RI_BROKER_URL: amqp://guest:guest@broker:5672//
+    RI_REDIS_URL: redis://redis:6379/0
+    RI_FIXTURES: /app/fixtures/pages.json
+  depends_on:
+    db: { condition: service_healthy }
+    broker: { condition: service_healthy }
+    redis: { condition: service_started }
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: reviewed_imports }
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "postgres"], interval: 2s, retries: 30 }
+  broker:
+    image: rabbitmq:3.13-alpine
+    healthcheck: { test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"], interval: 5s, retries: 30 }
+  redis:
+    image: redis:7-alpine
+  migrate:
+    <<: *backend
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+  api:
+    <<: *backend
+    ports: ["8000:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck: { test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"], interval: 3s, retries: 20 }
+  dispatcher:
+    <<: *backend
+    command: ["python", "-m", "app.worker"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+  worker:
+    <<: *backend
+    command: ["celery", "-A", "app.worker", "worker", "--loglevel=INFO", "--concurrency=2"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+  ui:
+    build: ./frontend
+    environment: { API_URL: "http://api:8000" }
+    ports: ["5173:5173"]
+    depends_on: [api]
