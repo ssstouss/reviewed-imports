@@ -1,0 +1,8 @@
+{
+  "https://shop.example/items/wool-coat": {"title": "Double-breasted wool coat", "description": "Long camel coat in Italian wool", "attributes": {"color": "camel", "material": "wool"}},
+  "https://shop.example/items/linen-shirt": {"title": "Relaxed linen shirt", "description": "Short sleeve shirt", "attributes": {"color": "white", "material": "linen"}},
+  "https://shop.example/items/chelsea-boot": {"title": "Suede Chelsea boot", "description": "Pull-on boot with elastic panels", "attributes": {"color": "brown"}},
+  "https://shop.example/items/mystery": {"title": "Object no. 7", "description": "Limited edition piece", "attributes": {}},
+  "https://shop.example/items/cashmere-sweater": {"title": "Crew-neck cashmere sweater", "description": "Fine knit jumper", "attributes": {"color": "navy", "material": "cashmere"}},
+  "https://shop.example/items/flaky": {"error": "transient"}
+}
