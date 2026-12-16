@@ -3,6 +3,8 @@
 Background import jobs that turn product URLs into AI-generated catalog drafts, which
 reach the catalog only after a person approves them.
 
+It is a public rebuild of the import pipeline I built for a commerce site, whose code is private. The write-up on why it is shaped this way: [Taking catalog imports out of the request](https://ssstouss.com/notes/catalog-pipeline).
+
 **Stack:** FastAPI · SQLAlchemy 2 · PostgreSQL · Celery + RabbitMQ · Redis · React + TypeScript · Zod · Docker Compose
 
 ![Review queue](docs/review-queue.png)
